@@ -1,0 +1,157 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Aesthetic Image Classifier</title>
+
+    <style>
+        body {
+           
+
+            background: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+             background-image: url('{% static "predictor/images/image.png" %}');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+        }
+
+        .container {
+            margin-top: 40px;
+            width: 450px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .upload-box {
+            border: 2px dashed #999;
+            padding: 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        button {
+            background: #0078ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #0058cc;
+        }
+
+        .image-preview {
+            margin-top: 15px;
+        }
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 10px;
+            border: 3px solid #ddd;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef6ff;
+            border-radius: 10px;
+            border-left: 5px solid #0078ff;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+            width: 100%;
+            background: #d3e8ff;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #0078ff;
+            width: 0%;
+            color: white;
+            font-size: 13px;
+            text-align: center;
+            line-height: 20px;
+        }
+
+    </style>
+
+    <script>
+        function showFileName(input) {
+            document.getElementById("fileLabel").innerText = input.files[0].name;
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Aesthetic Image Prediction</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label class="upload-box">
+            <span id="fileLabel">Click to upload an image</span>
+            <input type="file" name="image" accept="image/*" onchange="showFileName(this)">
+        </label>
+
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if image_url %}
+        <div class="image-preview">
+            <img src="{{ image_url }}" alt="Uploaded Image">
+        </div>
+    {% endif %}
+
+    {% if prediction %}
+        <div class="result-box">
+            <h3 style="color:#0078ff;">Prediction: {{ prediction }}</h3>
+
+            {% if confidence %}
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: {{ confidence }}%;">
+                        {{ confidence }}%
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if graph_image %}
+<h3>Feature Analysis Graph</h3>
+<img src="data:image/png;base64,{{ graph_image }}" 
+     style="width: 450px; border-radius: 10px; margin-top: 15px;">
+{% endif %}
+
+</div>
+
+</body>
+</html>
